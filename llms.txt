@@ -7,6 +7,7 @@ Use this file as a discovery index. Follow relevant links for full context and c
 ## Articles
 
 - [Agent 成本，不只看模型單價：從 Context Architecture 談快取、壓縮與記憶](https://tech.samsonlab.dev/blog/agent-cost-context-cache-compaction-memory/): 從 context caching、context compaction 到 session 與 memory，拆解 agent 成本不只是模型單價，而是整體 context architecture 的設計問題。
+- [Agent Harness 該少管流程，但不能少看見｜從 Freehand 和 Pi 看模型怎麼做決定](https://tech.samsonlab.dev/blog/agent-harness-freehand-pi/): Agent harness 的預設流程會影響 coding agent 的得分與成本。本文從 Pi 的極簡設計出發，整理 Freehand 與 Claude Code、Codex CLI 在固定模型下的比較，討論何時該讓模型自行規劃、選工具和整理上下文，以及團隊如何保留原始紀錄、落實權限與審核。
 - [Loop Engineering：從 Anthropic、OpenAI、IBM 文件看 Agent Loop 的工程脈絡](https://tech.samsonlab.dev/blog/agent-loops-and-long-running-agents-from-official-docs/): 整理 Anthropic、OpenAI、IBM 官方文件裡的 agent loop pattern，把 loop engineering 拆成「下一輪怎麼開始、什麼時候停、跨輪次留下什麼」三組可驗證的工程問題。
 - [Agent Sandbox：是什麼、為什麼需要、現在大家怎麼做](https://tech.samsonlab.dev/blog/agent-sandbox-what-it-is-why-agents-need-it-and-how-it-works/): Sandbox 不是單純的 code runner，而是 agent 的 execution boundary。這篇文章整理它為什麼重要、常見組合方式，以及主流產品與框架現在怎麼做。
 - [AI Coding Agent 工具箱：從選 Agent、搭配 Skills 到介面設計、程式碼理解與安全審查](https://tech.samsonlab.dev/blog/ai-coding-agent-toolbox/): 這份 AI Coding Agent 工具清單依開發任務整理終端機 Agent、Skills、規格工具、UI 設計、架構圖、程式碼理解、Git worktree 與安全審查工具。每項附上 GitHub 連結、星數快照和適用情境，讓你先選一個順手的 Agent，再按工作需要補上工具，並在導入前確認授權與權限。
