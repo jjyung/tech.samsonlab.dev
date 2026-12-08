@@ -15,6 +15,7 @@
 | `codex.png` | Codex 產品圖示 | [Codex 官網素材](https://images.ctfassets.net/8su2tbn87fck/37ep8OPlSuUYpcTFkkW9NO/1a6381ac6612a83ec6d07b3fac5c5228/Blossom_4k_Icon_1.png) |
 | `diagram-design.png` | Codex 外掛標誌 | [圖示](https://github.com/cathrynlavery/diagram-design/blob/main/assets/logo.png)・[外掛設定](https://github.com/cathrynlavery/diagram-design/blob/main/.codex-plugin/plugin.json#L48) |
 | `ecc.svg` | 專案圖示 | [ECC 儲存庫](https://github.com/affaan-m/ECC/blob/main/assets/ecc-icon.svg) |
+| `freehand.svg` | 官網 favicon | [Freehand](https://microsoft.github.io/FreeHand/favicon.svg) |
 | `graphify.png` | 官網頁首標誌 | [Graphify 官網的六角形 G](https://graphify.com/assets/logo-icon.svg) |
 | `hallmark.png` | 官網 favicon | [Hallmark](https://www.usehallmark.com/favicon.svg) |
 | `headroom.png` | 文件站標誌 | [Headroom 儲存庫](https://github.com/headroomlabs-ai/headroom/blob/main/docs/public/assets/headroom-logomark.svg) |
