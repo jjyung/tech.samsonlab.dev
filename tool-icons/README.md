@@ -13,6 +13,7 @@
 | `caveman.png` | 擴充功能圖示 | [Caveman 儲存庫](https://github.com/JuliusBrussee/caveman/blob/main/extension/icons/icon48.png) |
 | `cli-anything.png` | 專案 README 圖示 | [CLI-Anything 儲存庫](https://github.com/HKUDS/CLI-Anything/blob/main/assets/icon.png) |
 | `codex.png` | Codex 產品圖示 | [Codex 官網素材](https://images.ctfassets.net/8su2tbn87fck/37ep8OPlSuUYpcTFkkW9NO/1a6381ac6612a83ec6d07b3fac5c5228/Blossom_4k_Icon_1.png) |
+| `context-mode.svg` | 官網 favicon | [Context Mode](https://contextmode.ai/favicon.svg) |
 | `diagram-design.png` | Codex 外掛標誌 | [圖示](https://github.com/cathrynlavery/diagram-design/blob/main/assets/logo.png)・[外掛設定](https://github.com/cathrynlavery/diagram-design/blob/main/.codex-plugin/plugin.json#L48) |
 | `ecc.svg` | 專案圖示 | [ECC 儲存庫](https://github.com/affaan-m/ECC/blob/main/assets/ecc-icon.svg) |
 | `freehand.svg` | 官網 favicon | [Freehand](https://microsoft.github.io/FreeHand/favicon.svg) |
