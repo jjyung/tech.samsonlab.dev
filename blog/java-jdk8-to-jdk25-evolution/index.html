@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="zh-TW"><head><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-0WD4Y3ZJE1"></script><script>
+	window.dataLayer = window.dataLayer || [];
+	function gtag() { window.dataLayer.push(arguments); }
+	gtag('js', new Date());
+
+	gtag('config', 'G-0WD4Y3ZJE1');
+</script><!-- Global Metadata --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="https://tech.samsonlab.dev/favicon.svg"><link rel="sitemap" href="https://tech.samsonlab.dev/sitemap-index.xml"><link rel="alternate" type="application/rss+xml" title="Samson Tech Blog" href="https://tech.samsonlab.dev/rss.xml"><meta name="generator" content="Astro v7.2.4"><!-- Font preloads --><link rel="preload" href="https://tech.samsonlab.dev/fonts/atkinson-regular.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="https://tech.samsonlab.dev/fonts/atkinson-bold.woff" as="font" type="font/woff" crossorigin><!-- Canonical URL --><link rel="canonical" href="https://tech.samsonlab.dev/blog/java-jdk8-to-jdk25-evolution/"><!-- Primary Meta Tags --><title>Java JDK 8 到 25 升級指南（LTS 功能、支援期限與 Spring Boot 相容性）</title><meta name="title" content="Java JDK 8 到 25 升級指南（LTS 功能、支援期限與 Spring Boot 相容性）"><meta name="description" content="比較 JDK 8、11、17、21、25 的 LTS 支援期限與功能，用範例說明 Lambda、虛擬執行緒和 ScopedValue 的用法。升級前先核對 JDK 發行版的支援期限、Kotlin 的編譯目標和 Spring Boot 的 Java 相容範圍，再選目標版本。"><!-- Open Graph / Facebook --><meta property="og:type" content="website"><meta property="og:url" content="https://tech.samsonlab.dev/blog/java-jdk8-to-jdk25-evolution/"><meta property="og:title" content="Java JDK 8 到 25 升級指南（LTS 功能、支援期限與 Spring Boot 相容性）"><meta property="og:description" content="比較 JDK 8、11、17、21、25 的 LTS 支援期限與功能，用範例說明 Lambda、虛擬執行緒和 ScopedValue 的用法。升級前先核對 JDK 發行版的支援期限、Kotlin 的編譯目標和 Spring Boot 的 Java 相容範圍，再選目標版本。"><meta property="og:image" content="https://tech.samsonlab.dev/_astro/java-jdk8-to-jdk25-evolution.kkRqN9-_.webp"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="Samson Tech Blog"><!-- Twitter --><meta property="twitter:card" content="summary_large_image"><meta property="twitter:url" content="https://tech.samsonlab.dev/blog/java-jdk8-to-jdk25-evolution/"><meta property="twitter:title" content="Java JDK 8 到 25 升級指南（LTS 功能、支援期限與 Spring Boot 相容性）"><meta property="twitter:description" content="比較 JDK 8、11、17、21、25 的 LTS 支援期限與功能，用範例說明 Lambda、虛擬執行緒和 ScopedValue 的用法。升級前先核對 JDK 發行版的支援期限、Kotlin 的編譯目標和 Spring Boot 的 Java 相容範圍，再選目標版本。"><meta property="twitter:image" content="https://tech.samsonlab.dev/_astro/java-jdk8-to-jdk25-evolution.kkRqN9-_.webp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Java JDK 8 到 25 升級指南（LTS 功能、支援期限與 Spring Boot 相容性）","description":"比較 JDK 8、11、17、21、25 的 LTS 支援期限與功能，用範例說明 Lambda、虛擬執行緒和 ScopedValue 的用法。升級前先核對 JDK 發行版的支援期限、Kotlin 的編譯目標和 Spring Boot 的 Java 相容範圍，再選目標版本。","datePublished":"2026-12-21T00:00:00.000Z","image":{"@type":"ImageObject","url":"https://tech.samsonlab.dev/_astro/java-jdk8-to-jdk25-evolution.kkRqN9-_.webp","width":1600,"height":800},"author":{"@type":"Person","name":"Samson","url":"https://tech.samsonlab.dev/"}}</script><link rel="stylesheet" href="/_astro/Header.DUhvHiFW.css"></head><body><header class="sticky top-0 z-10 border-b border-[rgb(var(--gray-light))] bg-white/92 px-4 backdrop-blur"><a href="/#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-[rgb(var(--black))] focus:shadow-lg">Skip to main content</a><nav class="mx-auto flex max-w-5xl items-center justify-between gap-4"><div class="m-0 text-base font-semibold leading-none tracking-[0.16em] text-[rgb(var(--black))] uppercase"><a href="/" style="color: rgb(var(--black));" class="cursor-pointer py-5 text-[rgb(var(--black))] no-underline">Samson Tech Blog</a></div><div class="flex items-center gap-1"><a href="/blog/" style="color: rgb(var(--black));" class="inline-flex cursor-pointer items-center border-b px-2 py-5 text-sm font-medium uppercase tracking-[0.14em] text-[rgb(var(--black))] no-underline border-transparent">Blog</a><a href="/projects/" style="color: rgb(var(--black));" class="inline-flex cursor-pointer items-center border-b px-2 py-5 text-sm font-medium uppercase tracking-[0.14em] text-[rgb(var(--black))] no-underline border-transparent">Projects</a><a href="/conferences/" style="color: rgb(var(--black));" class="inline-flex cursor-pointer items-center border-b px-2 py-5 text-sm font-medium uppercase tracking-[0.14em] text-[rgb(var(--black))] no-underline border-transparent">Conferences</a><a href="/about/" style="color: rgb(var(--black));" class="inline-flex cursor-pointer items-center border-b px-2 py-5 text-sm font-medium uppercase tracking-[0.14em] text-[rgb(var(--black))] no-underline border-transparent">About</a></div><div class="hidden items-center gap-1 sm:flex"><a href="https://www.linkedin.com/in/samson-zheng/" target="_blank" rel="noreferrer" style="color: rgb(var(--black));" class="cursor-pointer p-2 text-[rgb(var(--black))]"><span class="sr-only">Visit Samson on LinkedIn</span><svg viewBox="0 0 24 24" aria-hidden="true" width="28" height="28"><path fill="currentColor" d="M6.94 8.5A1.56 1.56 0 1 0 6.94 5.38a1.56 1.56 0 0 0 0 3.12ZM5.62 18.5h2.63V9.56H5.62v8.94Zm4.11 0h2.62v-4.99c0-1.31.25-2.58 1.88-2.58 1.6 0 1.62 1.5 1.62 2.66v4.9h2.63v-5.44c0-2.67-.58-4.72-3.7-4.72-1.5 0-2.5.83-2.91 1.62h-.03V9.56H9.73c.03.62 0 8.94 0 8.94ZM4.15 3.5h15.7A.65.65 0 0 1 20.5 4.15v15.7a.65.65 0 0 1-.65.65H4.15a.65.65 0 0 1-.65-.65V4.15a.65.65 0 0 1 .65-.65Z"></path></svg></a><a href="https://github.com/jjyung" target="_blank" rel="noreferrer" style="color: rgb(var(--black));" class="cursor-pointer p-2 text-[rgb(var(--black))]"><span class="sr-only">Visit Samson on GitHub</span><svg viewBox="0 0 16 16" aria-hidden="true" width="28" height="28"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a></div></nav></header><main id="main-content" class="w-full"><article><div class="mx-auto max-w-[760px] px-4 pt-10 pb-6 text-[rgb(var(--gray-dark))] sm:pt-14 sm:pb-8"><div class="mb-8 border-b border-[rgb(var(--gray-light))] py-4 text-center leading-none sm:mb-10 sm:py-6"><p class="mb-4 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-[var(--accent)]">Architecture Journal</p><div class="mb-3 text-sm uppercase tracking-[0.14em] text-[rgb(var(--gray))]"><time datetime="2026-12-21T00:00:00.000Z">Dec 21, 2026</time></div><div class="mb-4 flex flex-wrap justify-center gap-2"><span class="rounded-full border border-[rgb(var(--gray-light))] px-3 py-0.5 text-xs text-[rgb(var(--gray))]">java</span><span class="rounded-full border border-[rgb(var(--gray-light))] px-3 py-0.5 text-xs text-[rgb(var(--gray))]">jdk</span><span class="rounded-full border border-[rgb(var(--gray-light))] px-3 py-0.5 text-xs text-[rgb(var(--gray))]">lts</span></div><h1 class="mb-0 text-4xl font-bold leading-[1.2] tracking-[-0.01em] text-[rgb(var(--black))] sm:text-6xl">Java JDK 8 到 25 升級指南（LTS 功能、支援期限與 Spring Boot 相容性）</h1></div><div class="w-full pb-8"><div class="mx-auto max-w-5xl rounded-xl border border-[rgb(var(--gray-light))] bg-[rgb(var(--surface))] p-3 shadow-[var(--box-shadow)] sm:p-5"><img src="/_astro/java-jdk8-to-jdk25-evolution.kkRqN9-__1ls3x0.webp" alt="Java JDK 8 到 25 升級指南（LTS 功能、支援期限與 Spring Boot 相容性）" loading="eager" fetchpriority="high" decoding="async" width="1600" height="800" class="block w-full rounded-lg bg-white object-contain"></div></div><div class="prose prose-lg max-w-none text-[rgb(var(--gray-dark))] prose-headings:tracking-[-0.03em] prose-headings:text-[rgb(var(--black))] prose-lead:text-[rgb(var(--gray))] prose-a:text-[var(--accent)] prose-a:decoration-current prose-a:underline prose-a:underline-offset-[0.22em] prose-a:hover:text-[rgb(var(--black))] prose-strong:text-[rgb(var(--black))] prose-blockquote:border-l-[var(--accent)] prose-blockquote:bg-[rgb(var(--surface))] prose-blockquote:px-5 prose-blockquote:py-3 prose-blockquote:text-[rgb(var(--gray-dark))] prose-code:rounded prose-code:bg-[rgb(var(--surface))] prose-code:px-[5px] prose-code:py-[2px] prose-pre:rounded-lg prose-pre:border prose-pre:border-[rgb(var(--gray-light))] prose-pre:bg-[rgb(var(--black))] prose-pre:px-6 prose-pre:py-6 prose-pre:text-[rgb(245_247_250)] prose-img:rounded-lg prose-img:border prose-img:border-[rgb(var(--gray-light))] prose-hr:border-[rgb(var(--gray-light))] prose-li:marker:text-[var(--accent)] sm:prose-xl"><p>JetBrains 的 2025 年 Java 開發者調查顯示，Java 8 的使用率已經從 2019 年的 83% 降到 31% <a href="#ref-1">[1]</a>。升級往往會同時牽動 JDK、框架、函式庫與部署環境，光是排進時程就很花力氣。</p>
+<p>我所在的企業過去主要跑 JDK 8，近兩年升到了 17。要決定下一次升哪個版本，可以先比各發行版的支援期限，再看框架相容性和用得上的功能。</p>
+<h2 id="各-jdk-發行版的-lts-支援期限">各 JDK 發行版的 LTS 支援期限</h2>
+<p>Java 從 2017 年起改成每六個月發布一次功能版本。這個節奏讓新功能進得比較快，但企業真正要選的通常是 LTS（長期支援版本）。LTS 代表廠商承諾在一段時間內持續提供修補。Oracle 的路線圖目前列出 8、11、17、21、25 為 LTS，下一個 LTS 預計在 2027 年 9 月發布的是 Java 29 <a href="#ref-2">[2]</a>。</p>
+<p>目前最新的 LTS 是 JDK 25，2025 年 9 月正式發布 <a href="#ref-2">[2]</a>。非 LTS 版本的支援期很短，比較適合想提早試用的團隊，不建議直接放進正式環境。</p>
+<p>同一個版本在不同發行版的支援期限也不一樣。下表把三個來源放在一起，但它們的定義不同：Oracle 欄是 Extended Support（付費延長支援）的截止時間；Temurin 欄是「至少」會持續建置的時間；Corretto 欄是 End of Life（停止支援）的日期 <a href="#ref-2">[2]</a> <a href="#ref-3">[3]</a> <a href="#ref-4">[4]</a>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>版本</th><th>GA 發布</th><th>Oracle Extended Support 到</th><th>Temurin 至少提供到</th><th>Corretto 停止支援</th></tr></thead><tbody><tr><td>JDK 8</td><td>2014 年 3 月</td><td>2030 年 12 月</td><td>2032 年 12 月</td><td>2030 年 12 月</td></tr><tr><td>JDK 11</td><td>2018 年 9 月</td><td>2032 年 1 月</td><td>2032 年 1 月</td><td>2032 年 1 月</td></tr><tr><td>JDK 17</td><td>2021 年 9 月</td><td>2029 年 9 月</td><td>2029 年 1 月</td><td>2029 年 10 月</td></tr><tr><td>JDK 21</td><td>2023 年 9 月</td><td>2031 年 9 月</td><td>2031 年 9 月</td><td>2030 年 10 月</td></tr><tr><td>JDK 25</td><td>2025 年 9 月</td><td>2033 年 9 月</td><td>2033 年 9 月</td><td>2032 年 10 月</td></tr></tbody></table>
+<h2 id="各個-lts-的重點功能">各個 LTS 的重點功能</h2>
+<h3 id="jdk-82014lambda-讓集合處理變成宣告式">JDK 8（2014）：Lambda 讓集合處理變成宣告式</h3>
+<p>Lambda 加上 Stream API，讓集合處理從「一步步怎麼做」變成「要什麼結果」 <a href="#ref-5">[5]</a>。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#E1E4E8">List&#x3C;</span><span style="color:#F97583">String</span><span style="color:#E1E4E8">> names </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Arrays.</span><span style="color:#B392F0">asList</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"Alice"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Bob"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Charlie"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Dan"</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">List&#x3C;</span><span style="color:#F97583">String</span><span style="color:#E1E4E8">> result </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> names.</span><span style="color:#B392F0">stream</span><span style="color:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#E1E4E8">        .</span><span style="color:#B392F0">filter</span><span style="color:#E1E4E8">(name </span><span style="color:#F97583">-></span><span style="color:#E1E4E8"> name.</span><span style="color:#B392F0">length</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">></span><span style="color:#79B8FF"> 3</span><span style="color:#E1E4E8">)   </span><span style="color:#6A737D">// 只留下長度大於 3 的名字</span></span>
+<span class="line"><span style="color:#E1E4E8">        .</span><span style="color:#B392F0">map</span><span style="color:#E1E4E8">(String</span><span style="color:#F97583">::</span><span style="color:#E1E4E8">toUpperCase)            </span><span style="color:#6A737D">// 轉成大寫</span></span>
+<span class="line"><span style="color:#E1E4E8">        .</span><span style="color:#B392F0">sorted</span><span style="color:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#E1E4E8">        .</span><span style="color:#B392F0">collect</span><span style="color:#E1E4E8">(Collectors.</span><span style="color:#B392F0">toList</span><span style="color:#E1E4E8">());       </span><span style="color:#6A737D">// [ALICE, CHARLIE]</span></span></code></pre>
+<p>同樣的事在 Java 7 要先建立 ArrayList，再用 for 迴圈逐一判斷、轉換。鏈式寫法的好處是每一步的意圖都寫在同一行上。同一版還加入了介面的預設方法、java.time、Optional 與 CompletableFuture，記憶體區從 PermGen 換成 Metaspace <a href="#ref-5">[5]</a>。</p>
+<p>這些改動很好用，代價也很實際。Stream 鏈一長，可讀性就會下降，團隊如果沒有共同的寫法規範，同一個 repo 裡會出現風格差很多的程式碼。</p>
+<h3 id="jdk-112018標準化的-http-client-與單檔執行">JDK 11（2018）：標準化的 HTTP Client 與單檔執行</h3>
+<p>JDK 11 是 JDK 8 之後的第一個 LTS。它加入標準 HTTP Client，也把 JAXB 等舊 API 移出 JDK。</p>
+<ul>
+<li><strong>標準 HTTP Client（JEP 321）</strong>：<code>java.net.http</code> 正式成為標準 API，不再需要靠第三方函式庫或 <code>HttpURLConnection</code> 硬撐 <a href="#ref-6">[6]</a>。</li>
+<li><strong>單檔執行（JEP 330）</strong>：<code>java Hello.java</code> 可以直接執行單一原始碼檔，寫小工具或腳本時很省事 <a href="#ref-7">[7]</a>。</li>
+<li><strong>移除 Java EE 與 CORBA 模組（JEP 320）</strong>：JAXB、JAX-WS 這類 API 不再內建，要改成外部依賴 <a href="#ref-8">[8]</a>。這一點常常是從 8 升上來時最先撞到的問題。</li>
+</ul>
+<h3 id="jdk-172021語法收斂封裝也真正收緊">JDK 17（2021）：語法收斂，封裝也真正收緊</h3>
+<p>sealed classes 與 record 讓「資料」和「有限的可能情況」可以直接寫進程式碼，不用再靠註解或團隊約定。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> Demo</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    sealed</span><span style="color:#F97583"> interface</span><span style="color:#B392F0"> Result</span><span style="color:#F97583"> permits</span><span style="color:#B392F0"> Ok</span><span style="color:#E1E4E8">, </span><span style="color:#B392F0">Err</span><span style="color:#E1E4E8"> {}</span></span>
+<span class="line"><span style="color:#F97583">    record</span><span style="color:#B392F0"> Ok</span><span style="color:#E1E4E8">(String value) </span><span style="color:#F97583">implements</span><span style="color:#B392F0"> Result</span><span style="color:#E1E4E8"> {}</span></span>
+<span class="line"><span style="color:#F97583">    record</span><span style="color:#B392F0"> Err</span><span style="color:#E1E4E8">(String reason) </span><span style="color:#F97583">implements</span><span style="color:#B392F0"> Result</span><span style="color:#E1E4E8"> {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    static</span><span style="color:#E1E4E8"> String </span><span style="color:#B392F0">render</span><span style="color:#E1E4E8">(Result </span><span style="color:#FFAB70">r</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">        if</span><span style="color:#E1E4E8"> (r </span><span style="color:#F97583">instanceof</span><span style="color:#E1E4E8"> Ok ok) {</span></span>
+<span class="line"><span style="color:#F97583">            return</span><span style="color:#9ECBFF"> "成功："</span><span style="color:#F97583"> +</span><span style="color:#E1E4E8"> ok.</span><span style="color:#B392F0">value</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#F97583">        if</span><span style="color:#E1E4E8"> (r </span><span style="color:#F97583">instanceof</span><span style="color:#E1E4E8"> Err err) {</span></span>
+<span class="line"><span style="color:#F97583">            return</span><span style="color:#9ECBFF"> "失敗："</span><span style="color:#F97583"> +</span><span style="color:#E1E4E8"> err.</span><span style="color:#B392F0">reason</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#F97583">        throw</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> IllegalStateException</span><span style="color:#E1E4E8">();   </span><span style="color:#6A737D">// 17 還不會檢查窮舉，只能自己補這一行</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>從 8 出發的團隊，很多會把 17 當成第一個目標。這一版把 JDK 14 到 16 陸續正式化的語法收進 LTS，包括 switch 運算式、文字區塊、record，以及 instanceof 的模式比對。Sealed classes（JEP 409）也是在這一版正式化 <a href="#ref-9">[9]</a>。Record 讓你不用手寫建構子、存取方法、equals、hashCode 與 toString。不過，17 的 if 鏈不會檢查有沒有漏掉的情況，所以最後那行 throw 還是得自己寫。</p>
+<p>JDK 9 開始限制存取 JDK 內部 API，到了 JDK 17，強封裝（JEP 403）預設生效 <a href="#ref-10">[10]</a>。過去靠反射存取 JDK 內部類別的程式，會開始拋出 <code>InaccessibleObjectException</code>。常見的解法是加 <code>--add-opens</code>，或改用公開 API。</p>
+<h3 id="jdk-212023虛擬執行緒與模式比對正式化">JDK 21（2023）：虛擬執行緒與模式比對正式化</h3>
+<p>虛擬執行緒（JEP 444）讓「一個任務一條執行緒」的寫法可以大量使用，不必再用 pool 去限制執行緒數量 <a href="#ref-11">[11]</a>。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#F97583">try</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">var</span><span style="color:#E1E4E8"> executor </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Executors.</span><span style="color:#B392F0">newVirtualThreadPerTaskExecutor</span><span style="color:#E1E4E8">()) {</span></span>
+<span class="line"><span style="color:#E1E4E8">    IntStream.</span><span style="color:#B392F0">range</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">10_000</span><span style="color:#E1E4E8">).</span><span style="color:#B392F0">forEach</span><span style="color:#E1E4E8">(i </span><span style="color:#F97583">-></span><span style="color:#E1E4E8"> executor.</span><span style="color:#B392F0">submit</span><span style="color:#E1E4E8">(() </span><span style="color:#F97583">-></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">        Thread.</span><span style="color:#B392F0">sleep</span><span style="color:#E1E4E8">(Duration.</span><span style="color:#B392F0">ofSeconds</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">));   </span><span style="color:#6A737D">// 模擬一次 I/O 等待</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> i;</span></span>
+<span class="line"><span style="color:#E1E4E8">    }));</span></span>
+<span class="line"><span style="color:#E1E4E8">}   </span><span style="color:#6A737D">// 離開 try 時，會等所有任務完成</span></span></code></pre>
+<p>同樣是 10,000 個任務、每個等 1 秒。我在自己的 Mac 上用 Zulu JDK 21.0.3 實測，虛擬執行緒約 1.6 秒全部完成；改用 200 條平台執行緒的固定 pool，同一份工作要跑約 50 秒。在大量 I/O 等待的後端服務裡，這個差距很有感。</p>
+<p>這一版也讓 switch 模式比對（JEP 441）與 record 模式（JEP 440）正式化 <a href="#ref-12">[12]</a> <a href="#ref-13">[13]</a>。前面 17 的 <code>render</code> 若改寫成 switch，就不再需要最後那行 throw。編譯器會檢查 <code>Ok</code> 與 <code>Err</code> 是否都處理了，少寫一個分支就會直接編譯失敗，我也在 JDK 21 上確認過這件事。</p>
+<p>虛擬執行緒的代價是 pinning。JDK 21 裡，虛擬執行緒在 <code>synchronized</code> 區塊中阻塞時，會把底層的載體執行緒一起釘住，所以升級前要先找出這類程式。JDK 24 的 JEP 491 改善了這個問題，但 native 方法等情況仍然會釘住 <a href="#ref-14">[14]</a>。</p>
+<h3 id="jdk-252025把前幾年的-preview-收成正式版">JDK 25（2025）：把前幾年的 preview 收成正式版</h3>
+<p><code>ScopedValue</code>（JEP 506）正式化。以付款 API 為例，客服拿到 <code>req-781</code>，想知道請求跑到哪一步。結帳和付款各自寫紀錄時，都需要同一個請求編號。<code>ScopedValue</code> 讓請求入口綁一次，這段呼叫鏈就能讀到，不用每一層都多接一個參數 <a href="#ref-15">[15]</a>。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> Demo</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    static</span><span style="color:#F97583"> final</span><span style="color:#E1E4E8"> ScopedValue&#x3C;</span><span style="color:#F97583">String</span><span style="color:#E1E4E8">> REQUEST_ID </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ScopedValue.</span><span style="color:#B392F0">newInstance</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    static</span><span style="color:#F97583"> void</span><span style="color:#B392F0"> serve</span><span style="color:#E1E4E8">(String </span><span style="color:#FFAB70">requestId</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#E1E4E8">        ScopedValue.</span><span style="color:#B392F0">where</span><span style="color:#E1E4E8">(REQUEST_ID, requestId).</span><span style="color:#B392F0">run</span><span style="color:#E1E4E8">(Demo</span><span style="color:#F97583">::</span><span style="color:#E1E4E8">checkout);</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    static</span><span style="color:#F97583"> void</span><span style="color:#B392F0"> checkout</span><span style="color:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#B392F0">        log</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"開始結帳"</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#B392F0">        authorizePayment</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    static</span><span style="color:#F97583"> void</span><span style="color:#B392F0"> authorizePayment</span><span style="color:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#B392F0">        log</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"開始授權付款"</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    static</span><span style="color:#F97583"> void</span><span style="color:#B392F0"> log</span><span style="color:#E1E4E8">(String </span><span style="color:#FFAB70">message</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#E1E4E8">        System.out.</span><span style="color:#B392F0">printf</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"[%s] %s%n"</span><span style="color:#E1E4E8">, REQUEST_ID.</span><span style="color:#B392F0">get</span><span style="color:#E1E4E8">(), message);</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>呼叫 <code>serve("req-781")</code>，兩行紀錄都會帶上 <code>[req-781]</code>。用 <code>ThreadLocal</code> 也能做到，但入口得先 <code>set()</code>，再用 <code>finally</code> 清除或恢復原值。漏掉清理時，同一條執行緒處理下一個請求，就可能讀到舊編號。<code>ScopedValue</code> 在離開 <code>run</code> 時會自動解除這次綁定，即使付款中途拋出例外也是如此。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>遇到這種需求</th><th>怎麼選</th></tr></thead><tbody><tr><td>請求編號在入口決定，下面幾層都只讀</td><td>用 <code>ScopedValue</code>，讓 <code>run</code> 決定綁定何時結束</td></tr><tr><td>既有程式會在不同階段設定、改寫或清除狀態</td><td>保留 <code>ThreadLocal</code>；它允許各階段自行管理，但也要負責清理</td></tr><tr><td>把付款工作交給一般執行緒池</td><td>把請求編號明確傳給任務；兩者都不會自動把值帶過去</td></tr></tbody></table>
+<p><code>StructuredTaskScope</code> 是另一種情況：它管理的子任務可以繼承綁定 <a href="#ref-15">[15]</a>。訂單 ID、金額這些業務資料則照常用參數傳，讓方法需要什麼一眼就看得出來。</p>
+<p>JDK 25 的其他變化也偏向收斂。Compact Source Files 與 instance main methods（JEP 512）讓小程式可以直接寫 <code>void main()</code> <a href="#ref-16">[16]</a>；Module Import Declarations（JEP 511）讓 <code>import module</code> 一次匯入模組的公開套件 <a href="#ref-17">[17]</a>；Flexible Constructor Bodies（JEP 513）允許在 <code>super()</code> 之前做參數檢查，但仍不能讀取還沒初始化的欄位 <a href="#ref-18">[18]</a>。</p>
+<p>執行環境方面，Compact Object Headers（JEP 519）從實驗功能轉為正式功能，縮小物件標頭，對大量小物件的服務會有記憶體上的好處 <a href="#ref-19">[19]</a>。Generational Shenandoah（JEP 521）也在這一版正式化 <a href="#ref-20">[20]</a>。</p>
+<h2 id="kotlin-與-java同一個-jvm也要知道彼此">Kotlin 與 Java：同一個 JVM，也要知道彼此</h2>
+<p>在 JVM 上，Kotlin 和 Java 都編譯成 JVM 位元組碼，兩者可以互相呼叫。</p>
+<p>兩者也一直在互相靠近。Record、sealed classes 與 pattern matching 都是 Java 在 16 到 21 之間正式化的功能，對應的正是 Kotlin 早已提供的設計 <a href="#ref-9">[9]</a> <a href="#ref-12">[12]</a>。Kotlin 仍有一些 Java 沒有直接對應的特性，例如型別系統內建的可空型別與 extension functions。</p>
+<p>Kotlin 的重要性主要來自 Android。Google 在 2019 年宣布 Kotlin 是 Android 應用開發的首選語言，新的 Android 範例與文件也以 Kotlin 為主 <a href="#ref-21">[21]</a>。Kotlin 2.0 讓 K2 編譯器成為穩定版本，目前最新的版本是 2026 年 12 月 2 日發布的 Kotlin 2.5.0，2.5 系列的 JVM 標準函式庫安全支援會持續到 2028 年 6 月 <a href="#ref-22">[22]</a>。</p>
+<p>如果團隊同時有 Java 後端與 Android 端，或是正在評估 Kotlin 能不能用在後端，就要把 Kotlin 版本與 JDK 版本一起看。Kotlin 能跑在哪個 JDK 上、編譯目標（target）要怎麼設，都會影響部署結果。</p>
+<h2 id="spring-與-java升級時要看哪個版本">Spring 與 Java：升級時要看哪個版本？</h2>
+<p>Java 是語言，也是 Spring 應用程式的執行環境。Spring Framework 在 JVM 上提供依賴注入、Web 和交易管理等功能；Spring Boot 則在 Framework 上加上自動設定和預先搭配的依賴，讓應用程式可以少寫一些啟動設定。選版本時，JDK 決定你能用哪些 Java 功能，Boot 版本則決定它會搭配哪一代 Framework，以及官方列出的 Java 相容範圍。</p>
+<h3 id="spring-boot-可以跑-java-25-了嗎">Spring Boot 可以跑 Java 25 了嗎？</h3>
+<p>可以。截至 2026 年 12 月，Spring Boot 3.5 與 4.0、4.1、4.2 都有正式版本支援 Java 25。下面的最低版本指執行 Spring Boot 所需的 Java；建議欄是選型建議，仍要看你用的 Boot 修補版本和第三方套件。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Spring Boot</th><th>搭配的 Spring Framework</th><th>最低 Java</th><th>建議</th></tr></thead><tbody><tr><td>2.7.18 <a href="#ref-23">[23]</a></td><td>5.3</td><td>8</td><td>舊系統暫留時可評估 Java 21；需要 Java 25 就先升 Boot</td></tr><tr><td>3.3 <a href="#ref-24">[24]</a>／3.4 <a href="#ref-25">[25]</a></td><td>6.1／6.2</td><td>17</td><td>暫留用 Java 21；兩條線的官方相容上限分別是 23、24</td></tr><tr><td>3.5 <a href="#ref-26">[26]</a></td><td>6.2</td><td>17</td><td>維持 Boot 3 的專案可用 3.5.6 或更新的 3.5 修補版評估 Java 25</td></tr><tr><td>4.0 <a href="#ref-27">[27]</a>／4.1 <a href="#ref-28">[28]</a>／4.2 <a href="#ref-29">[29]</a></td><td>7.0／7.0／7.1</td><td>17</td><td>新專案可優先選受維護的 Boot 4 版本搭配 Java 25</td></tr></tbody></table>
+<p>Spring Framework 自己有一份 JDK 相容表：5.3 是 8–21、6.2 是 17–25，7.x 的最低版本仍是 17，支援到 25 以上 <a href="#ref-30">[30]</a>。如果你用的是 Boot，還是要查 Boot 那條版本線的系統需求。像 Boot 3.4 和 3.5 都搭 Framework 6.2，但只有 3.5 把 Java 25 列進相容範圍。</p>
+<h2 id="spring-專案怎麼選升級版本">Spring 專案怎麼選升級版本</h2>
+<p>以 Spring 專案來說，截至 2026 年 12 月，最新正式版 Spring Boot 4.2.0 已在 2026 年 11 月 20 日（台灣時間）發布 <a href="#ref-31">[31]</a>。新專案可以一起評估 Boot 4 和 Java 25；既有 Boot 3.5 專案則可以先驗證 Java 25，不必為了換 JDK 同時升上 Boot 4。</p>
+<p>選版本時，先核對支援期限和框架相容範圍。確認版本組合後，可用<a href="/blog/ai-era-testing-and-acceptance-integration-test/">整合測試</a>驗證資料庫、外部 API 等依賴在新 JDK 上的行為。</p>
+<h2 id="參考資料">參考資料</h2>
+<!-- markdownlint-disable MD033 -->
+<ul>
+<li><a id="ref-1"></a>[1] JetBrains，〈<a href="https://lp.jetbrains.com/the-state-of-java-2025">The State of Java 2025</a>〉。</li>
+<li><a id="ref-2"></a>[2] Oracle，〈<a href="https://www.oracle.com/java/technologies/java-se-support-roadmap.html">Java SE Support Roadmap</a>〉。</li>
+<li><a id="ref-3"></a>[3] Eclipse Adoptium，〈<a href="https://adoptium.net/support">Temurin™ Support</a>〉。</li>
+<li><a id="ref-4"></a>[4] Amazon Web Services，〈<a href="https://aws.amazon.com/corretto/faqs/">Amazon Corretto FAQs</a>〉。</li>
+<li><a id="ref-5"></a>[5] OpenJDK，〈<a href="https://openjdk.org/projects/jdk8/">JDK 8 Project</a>〉。</li>
+<li><a id="ref-6"></a>[6] OpenJDK，〈<a href="https://openjdk.org/jeps/321">JEP 321: HTTP Client</a>〉。</li>
+<li><a id="ref-7"></a>[7] OpenJDK，〈<a href="https://openjdk.org/jeps/330">JEP 330: Launch Single-File Source-Code Programs</a>〉。</li>
+<li><a id="ref-8"></a>[8] OpenJDK，〈<a href="https://openjdk.org/jeps/320">JEP 320: Remove the Java EE and CORBA Modules</a>〉。</li>
+<li><a id="ref-9"></a>[9] OpenJDK，〈<a href="https://openjdk.org/jeps/409">JEP 409: Sealed Classes</a>〉。</li>
+<li><a id="ref-10"></a>[10] OpenJDK，〈<a href="https://openjdk.org/jeps/403">JEP 403: Strongly Encapsulate JDK Internals</a>〉。</li>
+<li><a id="ref-11"></a>[11] OpenJDK，〈<a href="https://openjdk.org/jeps/444">JEP 444: Virtual Threads</a>〉。</li>
+<li><a id="ref-12"></a>[12] OpenJDK，〈<a href="https://openjdk.org/jeps/441">JEP 441: Pattern Matching for switch</a>〉。</li>
+<li><a id="ref-13"></a>[13] OpenJDK，〈<a href="https://openjdk.org/jeps/440">JEP 440: Record Patterns</a>〉。</li>
+<li><a id="ref-14"></a>[14] OpenJDK，〈<a href="https://openjdk.org/jeps/491">JEP 491: Synchronize Virtual Threads without Pinning</a>〉。</li>
+<li><a id="ref-15"></a>[15] OpenJDK，〈<a href="https://openjdk.org/jeps/506">JEP 506: Scoped Values</a>〉。</li>
+<li><a id="ref-16"></a>[16] OpenJDK，〈<a href="https://openjdk.org/jeps/512">JEP 512: Compact Source Files and Instance Main Methods</a>〉。</li>
+<li><a id="ref-17"></a>[17] OpenJDK，〈<a href="https://openjdk.org/jeps/511">JEP 511: Module Import Declarations</a>〉。</li>
+<li><a id="ref-18"></a>[18] OpenJDK，〈<a href="https://openjdk.org/jeps/513">JEP 513: Flexible Constructor Bodies</a>〉。</li>
+<li><a id="ref-19"></a>[19] OpenJDK，〈<a href="https://openjdk.org/jeps/519">JEP 519: Compact Object Headers</a>〉。</li>
+<li><a id="ref-20"></a>[20] OpenJDK，〈<a href="https://openjdk.org/jeps/521">JEP 521: Generational Shenandoah</a>〉。</li>
+<li><a id="ref-21"></a>[21] Android Developers，〈<a href="https://developer.android.com/kotlin/first">Android’s Kotlin-first approach</a>〉。</li>
+<li><a id="ref-22"></a>[22] JetBrains，〈<a href="https://kotlinlang.org/docs/releases.html">Kotlin release process</a>〉。</li>
+<li><a id="ref-23"></a>[23] Spring Boot，〈<a href="https://docs.spring.io/spring-boot/docs/2.7.18/reference/htmlsingle/#getting-started.system-requirements">2.7.18 System Requirements</a>〉。</li>
+<li><a id="ref-24"></a>[24] Spring Boot，〈<a href="https://docs.spring.io/spring-boot/3.3/system-requirements.html">3.3 System Requirements</a>〉。</li>
+<li><a id="ref-25"></a>[25] Spring Boot，〈<a href="https://docs.spring.io/spring-boot/3.4/system-requirements.html">3.4 System Requirements</a>〉。</li>
+<li><a id="ref-26"></a>[26] Spring Boot，〈<a href="https://github.com/spring-projects/spring-boot/blob/v3.5.6/spring-boot-project/spring-boot-docs/src/docs/antora/modules/ROOT/pages/system-requirements.adoc">3.5.6 System Requirements</a>〉。</li>
+<li><a id="ref-27"></a>[27] Spring Boot，〈<a href="https://docs.spring.io/spring-boot/4.0/system-requirements.html">4.0 System Requirements</a>〉。</li>
+<li><a id="ref-28"></a>[28] Spring Boot，〈<a href="https://docs.spring.io/spring-boot/4.1/system-requirements.html">4.1 System Requirements</a>〉。</li>
+<li><a id="ref-29"></a>[29] Spring Boot，〈<a href="https://docs.spring.io/spring-boot/4.2/system-requirements.html">4.2 System Requirements</a>〉。</li>
+<li><a id="ref-30"></a>[30] Spring Framework，〈<a href="https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-Versions#jdk-version-range">Spring Framework Versions</a>〉。</li>
+<li><a id="ref-31"></a>[31] Spring Boot，〈<a href="https://github.com/spring-projects/spring-boot/releases/tag/v4.2.0">v4.2.0</a>〉。</li>
+</ul>
+<!-- markdownlint-enable MD033 --></div><nav class="mt-14 border-t border-[rgb(var(--gray-light))] pt-8 sm:mt-18" aria-label="文章導覽"><div class="grid gap-4 sm:grid-cols-2"><a href="/blog/product-research-marketing-toolbox/" class="group rounded-xl border border-[rgb(var(--gray-light))] p-4 no-underline transition-colors hover:border-[rgb(var(--gray))] sm:p-5"><span class="block text-xs uppercase tracking-[0.14em] text-[rgb(var(--gray))]">← 上一篇・較早文章</span><span class="mt-2 block font-bold leading-snug text-[rgb(var(--black))] group-hover:text-[var(--accent)]">產品研究與行銷工具箱｜從公開資訊蒐集、搜尋引擎最佳化（SEO）與宣傳影片到網站轉換和客戶回饋</span></a></div><a href="/blog/" class="mx-auto mt-8 block w-fit text-sm font-bold uppercase tracking-[0.14em] text-[rgb(var(--gray-dark))] hover:text-[var(--accent)]">回到 Blog</a></nav></div></article></main><div class="fixed left-4 z-20 sm:left-6" style="bottom: calc(1rem + env(safe-area-inset-bottom));"><a href="/blog/" data-blog-list-link aria-label="回到文章列表" aria-keyshortcuts="ArrowLeft" title="回到文章列表（←）" class="flex h-11 w-11 items-center justify-center rounded-full border border-[rgb(var(--gray-light))] bg-white/95 text-[rgb(var(--gray-dark))] shadow-[var(--box-shadow)] backdrop-blur transition-colors hover:border-[rgb(var(--gray))] hover:text-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2"><svg viewBox="0 0 24 24" aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 12H5m0 0 6-6m-6 6 6 6"></path></svg><span class="sr-only">回到文章列表</span></a></div><div class="fixed right-4 z-20 sm:right-6" style="bottom: calc(1rem + env(safe-area-inset-bottom));"><button type="button" data-back-to-top tabindex="-1" aria-label="回到文章開頭" title="回到文章開頭" class="hidden h-11 w-11 items-center justify-center rounded-full border border-[rgb(var(--gray-light))] bg-white/95 text-[rgb(var(--gray-dark))] shadow-[var(--box-shadow)] backdrop-blur transition-colors hover:border-[rgb(var(--gray))] hover:text-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2"><svg viewBox="0 0 24 24" aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 19V5m0 0 6 6m-6-6-6 6"></path></svg><span class="sr-only">回到文章開頭</span></button></div><script type="module" src="/_astro/BlogPost.astro_astro_type_script_index_0_lang.B4LDDJOP.js"></script><footer class="mt-20 border-t border-[rgb(var(--gray-light))] bg-[rgb(var(--surface))] px-4 pb-20 pt-8 text-center text-[rgb(var(--gray))]"><div class="mx-auto max-w-5xl"><p class="m-0 text-xs uppercase tracking-[0.16em]">&copy; 2026 Samson. All rights reserved.</p><div class="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-3"><a href="/rss.xml" aria-label="RSS" class="text-[rgb(var(--gray))] no-underline transition-colors hover:text-[rgb(var(--black))]"><span class="sr-only">RSS</span><svg viewBox="0 0 24 24" aria-hidden="true" width="28" height="28"><path fill="currentColor" d="M5.75 4.75a.75.75 0 0 0 0 1.5c6.627 0 12 5.373 12 12a.75.75 0 0 0 1.5 0c0-7.456-6.044-13.5-13.5-13.5a.75.75 0 0 0 0 1.5Zm0 6a.75.75 0 0 0 0 1.5 6 6 0 0 1 6 6 .75.75 0 0 0 1.5 0 7.5 7.5 0 0 0-7.5-7.5ZM6.5 21.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z"></path></svg></a><a href="https://www.linkedin.com/in/samson-zheng/" target="_blank" rel="noreferrer" class="text-[rgb(var(--gray))] no-underline transition-colors hover:text-[rgb(var(--black))]"><span class="sr-only">Visit Samson on LinkedIn</span><svg viewBox="0 0 24 24" aria-hidden="true" width="28" height="28" astro-icon="social/linkedin"><path fill="currentColor" d="M6.94 8.5A1.56 1.56 0 1 0 6.94 5.38a1.56 1.56 0 0 0 0 3.12ZM5.62 18.5h2.63V9.56H5.62v8.94Zm4.11 0h2.62v-4.99c0-1.31.25-2.58 1.88-2.58 1.6 0 1.62 1.5 1.62 2.66v4.9h2.63v-5.44c0-2.67-.58-4.72-3.7-4.72-1.5 0-2.5.83-2.91 1.62h-.03V9.56H9.73c.03.62 0 8.94 0 8.94ZM4.15 3.5h15.7A.65.65 0 0 1 20.5 4.15v15.7a.65.65 0 0 1-.65.65H4.15a.65.65 0 0 1-.65-.65V4.15a.65.65 0 0 1 .65-.65Z"></path></svg></a><a href="https://github.com/jjyung" target="_blank" rel="noreferrer" class="text-[rgb(var(--gray))] no-underline transition-colors hover:text-[rgb(var(--black))]"><span class="sr-only">Visit Samson on GitHub</span><svg viewBox="0 0 16 16" aria-hidden="true" width="28" height="28" astro-icon="social/github"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a></div></div></footer></body></html>
