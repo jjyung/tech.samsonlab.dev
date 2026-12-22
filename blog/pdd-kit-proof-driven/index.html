@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="zh-TW"><head><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-0WD4Y3ZJE1"></script><script>
+	window.dataLayer = window.dataLayer || [];
+	function gtag() { window.dataLayer.push(arguments); }
+	gtag('js', new Date());
+
+	gtag('config', 'G-0WD4Y3ZJE1');
+</script><!-- Global Metadata --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="https://tech.samsonlab.dev/favicon.svg"><link rel="sitemap" href="https://tech.samsonlab.dev/sitemap-index.xml"><link rel="alternate" type="application/rss+xml" title="Samson Tech Blog" href="https://tech.samsonlab.dev/rss.xml"><meta name="generator" content="Astro v7.2.4"><!-- Font preloads --><link rel="preload" href="https://tech.samsonlab.dev/fonts/atkinson-regular.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="https://tech.samsonlab.dev/fonts/atkinson-bold.woff" as="font" type="font/woff" crossorigin><!-- Canonical URL --><link rel="canonical" href="https://tech.samsonlab.dev/blog/pdd-kit-proof-driven/"><!-- Primary Meta Tags --><title>PDD Kit 的證明驅動開發｜人審規格、coding agent 寫證明，CI 重驗每次程式碼改動</title><meta name="title" content="PDD Kit 的證明驅動開發｜人審規格、coding agent 寫證明，CI 重驗每次程式碼改動"><meta name="description" content="PDD Kit 用證明驅動開發處理 coding agent 產出太快、人難以逐行審查的問題：人先核准規格，agent 再寫程式與證明，由確定性的檢查器判定。本文用免運門檻與優惠券說明測試全過時仍可能漏掉的錯誤，並拆解五條可用在 agent workflow 與 CI/CD 的原則。"><!-- Open Graph / Facebook --><meta property="og:type" content="website"><meta property="og:url" content="https://tech.samsonlab.dev/blog/pdd-kit-proof-driven/"><meta property="og:title" content="PDD Kit 的證明驅動開發｜人審規格、coding agent 寫證明，CI 重驗每次程式碼改動"><meta property="og:description" content="PDD Kit 用證明驅動開發處理 coding agent 產出太快、人難以逐行審查的問題：人先核准規格，agent 再寫程式與證明，由確定性的檢查器判定。本文用免運門檻與優惠券說明測試全過時仍可能漏掉的錯誤，並拆解五條可用在 agent workflow 與 CI/CD 的原則。"><meta property="og:image" content="https://tech.samsonlab.dev/_astro/pdd-kit-proof-driven.Mr8yTGgn.webp"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="Samson Tech Blog"><!-- Twitter --><meta property="twitter:card" content="summary_large_image"><meta property="twitter:url" content="https://tech.samsonlab.dev/blog/pdd-kit-proof-driven/"><meta property="twitter:title" content="PDD Kit 的證明驅動開發｜人審規格、coding agent 寫證明，CI 重驗每次程式碼改動"><meta property="twitter:description" content="PDD Kit 用證明驅動開發處理 coding agent 產出太快、人難以逐行審查的問題：人先核准規格，agent 再寫程式與證明，由確定性的檢查器判定。本文用免運門檻與優惠券說明測試全過時仍可能漏掉的錯誤，並拆解五條可用在 agent workflow 與 CI/CD 的原則。"><meta property="twitter:image" content="https://tech.samsonlab.dev/_astro/pdd-kit-proof-driven.Mr8yTGgn.webp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"PDD Kit 的證明驅動開發｜人審規格、coding agent 寫證明，CI 重驗每次程式碼改動","description":"PDD Kit 用證明驅動開發處理 coding agent 產出太快、人難以逐行審查的問題：人先核准規格，agent 再寫程式與證明，由確定性的檢查器判定。本文用免運門檻與優惠券說明測試全過時仍可能漏掉的錯誤，並拆解五條可用在 agent workflow 與 CI/CD 的原則。","datePublished":"2026-12-22T00:00:00.000Z","image":{"@type":"ImageObject","url":"https://tech.samsonlab.dev/_astro/pdd-kit-proof-driven.Mr8yTGgn.webp","width":1600,"height":800},"author":{"@type":"Person","name":"Samson","url":"https://tech.samsonlab.dev/"}}</script><link rel="stylesheet" href="/_astro/Header.DUhvHiFW.css"></head><body><header class="sticky top-0 z-10 border-b border-[rgb(var(--gray-light))] bg-white/92 px-4 backdrop-blur"><a href="/#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-[rgb(var(--black))] focus:shadow-lg">Skip to main content</a><nav class="mx-auto flex max-w-5xl items-center justify-between gap-4"><div class="m-0 text-base font-semibold leading-none tracking-[0.16em] text-[rgb(var(--black))] uppercase"><a href="/" style="color: rgb(var(--black));" class="cursor-pointer py-5 text-[rgb(var(--black))] no-underline">Samson Tech Blog</a></div><div class="flex items-center gap-1"><a href="/blog/" style="color: rgb(var(--black));" class="inline-flex cursor-pointer items-center border-b px-2 py-5 text-sm font-medium uppercase tracking-[0.14em] text-[rgb(var(--black))] no-underline border-transparent">Blog</a><a href="/projects/" style="color: rgb(var(--black));" class="inline-flex cursor-pointer items-center border-b px-2 py-5 text-sm font-medium uppercase tracking-[0.14em] text-[rgb(var(--black))] no-underline border-transparent">Projects</a><a href="/conferences/" style="color: rgb(var(--black));" class="inline-flex cursor-pointer items-center border-b px-2 py-5 text-sm font-medium uppercase tracking-[0.14em] text-[rgb(var(--black))] no-underline border-transparent">Conferences</a><a href="/about/" style="color: rgb(var(--black));" class="inline-flex cursor-pointer items-center border-b px-2 py-5 text-sm font-medium uppercase tracking-[0.14em] text-[rgb(var(--black))] no-underline border-transparent">About</a></div><div class="hidden items-center gap-1 sm:flex"><a href="https://www.linkedin.com/in/samson-zheng/" target="_blank" rel="noreferrer" style="color: rgb(var(--black));" class="cursor-pointer p-2 text-[rgb(var(--black))]"><span class="sr-only">Visit Samson on LinkedIn</span><svg viewBox="0 0 24 24" aria-hidden="true" width="28" height="28"><path fill="currentColor" d="M6.94 8.5A1.56 1.56 0 1 0 6.94 5.38a1.56 1.56 0 0 0 0 3.12ZM5.62 18.5h2.63V9.56H5.62v8.94Zm4.11 0h2.62v-4.99c0-1.31.25-2.58 1.88-2.58 1.6 0 1.62 1.5 1.62 2.66v4.9h2.63v-5.44c0-2.67-.58-4.72-3.7-4.72-1.5 0-2.5.83-2.91 1.62h-.03V9.56H9.73c.03.62 0 8.94 0 8.94ZM4.15 3.5h15.7A.65.65 0 0 1 20.5 4.15v15.7a.65.65 0 0 1-.65.65H4.15a.65.65 0 0 1-.65-.65V4.15a.65.65 0 0 1 .65-.65Z"></path></svg></a><a href="https://github.com/jjyung" target="_blank" rel="noreferrer" style="color: rgb(var(--black));" class="cursor-pointer p-2 text-[rgb(var(--black))]"><span class="sr-only">Visit Samson on GitHub</span><svg viewBox="0 0 16 16" aria-hidden="true" width="28" height="28"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a></div></nav></header><main id="main-content" class="w-full"><article><div class="mx-auto max-w-[760px] px-4 pt-10 pb-6 text-[rgb(var(--gray-dark))] sm:pt-14 sm:pb-8"><div class="mb-8 border-b border-[rgb(var(--gray-light))] py-4 text-center leading-none sm:mb-10 sm:py-6"><p class="mb-4 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-[var(--accent)]">Architecture Journal</p><div class="mb-3 text-sm uppercase tracking-[0.14em] text-[rgb(var(--gray))]"><time datetime="2026-12-22T00:00:00.000Z">Dec 22, 2026</time></div><div class="mb-4 flex flex-wrap justify-center gap-2"><span class="rounded-full border border-[rgb(var(--gray-light))] px-3 py-0.5 text-xs text-[rgb(var(--gray))]">ai-engineering</span><span class="rounded-full border border-[rgb(var(--gray-light))] px-3 py-0.5 text-xs text-[rgb(var(--gray))]">formal-verification</span><span class="rounded-full border border-[rgb(var(--gray-light))] px-3 py-0.5 text-xs text-[rgb(var(--gray))]">coding-agent</span></div><h1 class="mb-0 text-4xl font-bold leading-[1.2] tracking-[-0.01em] text-[rgb(var(--black))] sm:text-6xl">PDD Kit 的證明驅動開發｜人審規格、coding agent 寫證明，CI 重驗每次程式碼改動</h1></div><div class="w-full pb-8"><div class="mx-auto max-w-5xl rounded-xl border border-[rgb(var(--gray-light))] bg-[rgb(var(--surface))] p-3 shadow-[var(--box-shadow)] sm:p-5"><img src="/_astro/pdd-kit-proof-driven.Mr8yTGgn_Z1UBhl4.webp" alt="PDD Kit 的證明驅動開發｜人審規格、coding agent 寫證明，CI 重驗每次程式碼改動" loading="eager" fetchpriority="high" decoding="async" width="1600" height="800" class="block w-full rounded-lg bg-white object-contain"></div></div><div class="prose prose-lg max-w-none text-[rgb(var(--gray-dark))] prose-headings:tracking-[-0.03em] prose-headings:text-[rgb(var(--black))] prose-lead:text-[rgb(var(--gray))] prose-a:text-[var(--accent)] prose-a:decoration-current prose-a:underline prose-a:underline-offset-[0.22em] prose-a:hover:text-[rgb(var(--black))] prose-strong:text-[rgb(var(--black))] prose-blockquote:border-l-[var(--accent)] prose-blockquote:bg-[rgb(var(--surface))] prose-blockquote:px-5 prose-blockquote:py-3 prose-blockquote:text-[rgb(var(--gray-dark))] prose-code:rounded prose-code:bg-[rgb(var(--surface))] prose-code:px-[5px] prose-code:py-[2px] prose-pre:rounded-lg prose-pre:border prose-pre:border-[rgb(var(--gray-light))] prose-pre:bg-[rgb(var(--black))] prose-pre:px-6 prose-pre:py-6 prose-pre:text-[rgb(245_247_250)] prose-img:rounded-lg prose-img:border prose-img:border-[rgb(var(--gray-light))] prose-hr:border-[rgb(var(--gray-light))] prose-li:marker:text-[var(--accent)] sm:prose-xl"><p>agent 一個下午交出幾千行的 PR，測試全綠，CI 也全綠。按下 merge 的時候，你到底在相信什麼？</p>
+<p>照 Microsoft Research 的描述，現在多數團隊把力氣花在計畫和測試上：跟 agent 來回討論到計畫看起來對，再讓它自己實作、自己寫測試。<a href="#ref-1">[1]</a> PDD Kit（Proof-Driven Development Kit）認為這條路有洞，所以換了一個讓人審的對象：不審程式碼，審規格；規格核准之後，程式碼有沒有守住，交給證明檢查器。它由 GitHub Next 與 Microsoft Research 合作，2026 年 11 月發表，12 月開源，官方標示的階段是研究原型。<a href="#ref-2">[2]</a></p>
+<p>我只需要知道它的精神與框架，後續讓自己的 agent workflow 和 CI/CD 照著這套方法論走就好。</p>
+<h2 id="為什麼測試全過還是可能交錯程式">為什麼測試全過，還是可能交錯程式</h2>
+<p>官方把問題講得很直接：現在拿來管住 agent 的四種做法，各有一個擋不住的地方。<a href="#ref-1">[1]</a><a href="#ref-2">[2]</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>現有做法</th><th>擋不住什麼</th></tr></thead><tbody><tr><td>先寫計畫（Spec-Driven Development）</td><td>沒有東西強制 agent 照著做，漏掉的邊界要等出事才知道</td></tr><tr><td>測試</td><td>只抽樣一小部分輸入，而且測試常常是 agent 照著自己寫的程式寫的</td></tr><tr><td>逐行人工審查</td><td>agent 一次交出幾萬到幾十萬行，人讀不完，最後變成略讀後核准</td></tr><tr><td>請 agent 自己證明或自查</td><td>同一個模型寫規格又寫證明，容易挑到能通過、卻幾乎不排除任何情況的弱規格</td></tr></tbody></table>
+<p>最後一種官方叫它 vibe verification：證明通過了，但證明的是一份幾乎不排除任何情況的規格。官方的說法是，打在錯誤規格上的綠勾比沒有勾更糟，因為它看起來像保證（中文為意譯）。<a href="#ref-2">[2]</a></p>
+<p>PDD Kit 把核准後的規格鎖定，再由確定性的檢查器確認程式是否符合規格。</p>
+<h2 id="人核准規格檢查器驗證程式">人核准規格，檢查器驗證程式</h2>
+<p>README 用一個免運費的小例子走完整個流程，後面五條原則都能在裡面找到影子。<a href="#ref-3">[3]</a> 規則是滿 50 元免運。測試挑了 49.99 和 50.01 兩筆，兩筆都過，程式卻在剛好 50 元時收了運費。PDD Kit 先把規格寫出來再跑證明，證明失敗，原因是程式用了 <code>></code> 而不是 <code>>=</code>，agent 修好後重跑。</p>
+<p>接著兩個獨立的 agent 去找「證明通過、運費卻算錯」的情況，發現 checkout 把折扣前的 50 元交給運費函式，而不是折掉 10 元優惠券後的 40 元。這一步要由人決定：門檻看折扣前還是折扣後。決定之後規格和程式都修正，證明檢查再接進 CI。之後如果有人改壞折扣的處理，就算運費函式的測試還是綠的，CI 也會擋下來。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#F97583">flowchart</span><span style="color:#B392F0"> LR</span></span>
+<span class="line"><span style="color:#FFAB70">    A</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">人</span><span style="color:#E1E4E8">：</span><span style="color:#9ECBFF">說明意圖</span><span style="color:#E1E4E8">、</span><span style="color:#9ECBFF">回答問題</span><span style="color:#F97583">]</span><span style="color:#F97583"> --></span><span style="color:#FFAB70"> B</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">agent</span><span style="color:#E1E4E8">：</span><span style="color:#9ECBFF">提問並寫出規格</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    B </span><span style="color:#F97583">--></span><span style="color:#FFAB70"> C</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">reviewer agent 找規格的漏洞</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    C </span><span style="color:#F97583">--></span><span style="color:#FFAB70"> D</span><span style="color:#F97583">{</span><span style="color:#9ECBFF">人核准規格</span><span style="color:#F97583">}</span></span>
+<span class="line"><span style="color:#FFAB70">    D </span><span style="color:#F97583">-->|</span><span style="color:#9ECBFF">核准後鎖定</span><span style="color:#F97583">|</span><span style="color:#FFAB70"> E</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">agent</span><span style="color:#E1E4E8">：</span><span style="color:#9ECBFF">寫程式與證明</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    E </span><span style="color:#F97583">--></span><span style="color:#FFAB70"> F</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">確定性檢查器判定</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    F </span><span style="color:#F97583">-->|</span><span style="color:#9ECBFF">沒過</span><span style="color:#F97583">|</span><span style="color:#FFAB70"> E</span></span>
+<span class="line"><span style="color:#FFAB70">    F </span><span style="color:#F97583">-->|</span><span style="color:#9ECBFF">規格有誤或做不到</span><span style="color:#F97583">|</span><span style="color:#FFAB70"> D</span></span>
+<span class="line"><span style="color:#FFAB70">    F </span><span style="color:#F97583">-->|</span><span style="color:#9ECBFF">通過</span><span style="color:#F97583">|</span><span style="color:#FFAB70"> G</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">adversary 與 mutation 檢查</span><span style="color:#F97583">]</span></span>
+<span class="line"><span style="color:#FFAB70">    G </span><span style="color:#F97583">--></span><span style="color:#FFAB70"> H</span><span style="color:#F97583">[</span><span style="color:#9ECBFF">CI 每次改動重驗</span><span style="color:#E1E4E8">，</span><span style="color:#9ECBFF">PR 附證據收據</span><span style="color:#F97583">]</span></span></code></pre>
+<p>圖：PDD Kit 的流程骨架。這張圖依官方文章與 repo 的 skill 整理，不是官方原圖。</p>
+<p>整個流程可以拆成五條原則：</p>
+<ol>
+<li><strong>人審規格，核准後鎖定。</strong> agent 讀完程式碼，先問一個謹慎的 reviewer 會問的問題，把答案記成白話的 intent artifact，能形式化的部分再轉成形式規格。人要審的是白話計畫、形式規格，以及不在證明範圍內的 trusted 元件，不是實作。規格核准後就鎖定：agent 做不到的時候要停下來問人，不能默默換成較弱的寫法；規格自相矛盾或根本做不到，會退回規劃階段，變成人要下的決定。<a href="#ref-1">[1]</a><a href="#ref-2">[2]</a><a href="#ref-4">[4]</a></li>
+<li><strong>判決由確定性的檢查器下。</strong> 模型負責寫規格、程式和證明，但是否通過，只由一次確定性的檢查器執行決定（MSR 文章舉的例子用的是 Verus），中間沒有模型。repo 的指令檔寫得更嚴：沒有跑過並通過的檢查，就不能說 proven，測試、跳過的驗證和快取的報告都不算。<a href="#ref-1">[1]</a><a href="#ref-4">[4]</a></li>
+<li><strong>規格本身也要被攻擊。</strong> 規格核准前，兩個 reviewer agent 先找漏洞；證明完成後，另外兩個 adversary agent 試著推翻，兩邊都要用跟作者不同的模型家族。另外還有 mutation check：每條規格子句種進一個 bug，檢查器必須在那條子句上擋下它，擋不下就表示那條子句什麼也沒限制。<a href="#ref-2">[2]</a><a href="#ref-4">[4]</a></li>
+<li><strong>假設要點名、有證據、分級標示。</strong> 證明不可能涵蓋一切，所以證明所依賴的每個元件都要有契約、由人接受、有測試支撐，報告和 PR 再把每條 claim 標上證據等級（下一節說明）。PR 是一張收據，列出哪些被證明、哪些只是測過、哪些是假設。<a href="#ref-2">[2]</a></li>
+<li><strong>接進 CI，每次改動重驗。</strong> 之後不論是人還是 agent 改了程式，都要對同一份規格重新證明，壞掉的證明和壞掉的測試一樣擋住 merge。已經被證明涵蓋的重複測試可以修剪，守住信任邊界的測試要留下。<a href="#ref-2">[2]</a></li>
+</ol>
+<h3 id="證據分三級proventestedtrusted">證據分三級：Proven、Tested、Trusted</h3>
+<p>報告把每條 claim（報告裡的一條陳述）標成三種狀態之一：<a href="#ref-5">[5]</a></p>
+<ul>
+<li><strong>Proven：</strong> 證明工具檢查過 spec 涵蓋的所有輸入，前提是聲明的假設。</li>
+<li><strong>Tested：</strong> 有測試檢查過，但沒有證明，只涵蓋測過的例子。</li>
+<li><strong>Trusted：</strong> 證明從它出發，但證明本身沒有檢查它，只靠理由和測試撐著。</li>
+</ul>
+<p>依這三個定義，檢查強度由強到弱是 Proven、Tested、Trusted。但 Proven 並不獨立成立，它建立在 Trusted 的假設上，假設不成立，上面的 Proven 就跟著失效。MSR 文章另外還列了一類 Assumed：Verus、Rust 編譯器和 Z3 這條工具鏈本身。<a href="#ref-1">[1]</a></p>
+<p>README 的範例表另外列了 Not applicable，用來說明規格圈外的東西，例如頁面載入速度，它不是工具定義的狀態。<a href="#ref-3">[3]</a></p>
+<h2 id="把-pdd-kit-的五條原則接進-ci">把 PDD Kit 的五條原則接進 CI</h2>
+<p>我會先讀不同團隊怎麼查驗 agent 的交付，再挑適合現有流程的做法。</p>
+<p>PDD Kit 只是其中一種解法。值得帶走的是前面那五條原則，也就是它的精神與框架；工具本身還是 0.0.x 的研究原型，官方也說版本之間可能大幅改變。<a href="#ref-3">[3]</a></p>
+<p>如果已經在用 <a href="/blog/ai-coding-agent-toolbox/">AI coding agent 工具箱</a> 裡的工具，可以把五條原則放進現有的 agent workflow 和 CI/CD。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>原則</th><th>agent workflow</th><th>CI/CD</th></tr></thead><tbody><tr><td>人審規格，核准後鎖定</td><td>agent 先交白話規格與驗收案例，人核准才開始實作；實作階段規格唯讀，要改就退回上一步</td><td>規格檔的變更要規格 owner 核准，同一個 PR 同時改規格與實作時特別標示</td></tr><tr><td>判決由確定性的檢查器下</td><td>agent 回報只引用指令與輸出，不接受「我檢查過了」</td><td>通過與否由 pipeline 決定，agent 不能自己改狀態</td></tr><tr><td>規格本身也要被攻擊</td><td>另請不同模型家族的 reviewer，專找「通過但不是我要的」情況</td><td>對契約與測試跑 mutation testing，確認每條規則都有測試擋得住</td></tr><tr><td>假設要點名、分級標示</td><td>PR 描述列出「依賴但沒檢查的假設」，每條掛一個測試或負責人</td><td>檢查腳本確認每條假設都有對應測試，報告標示 Tested 或 Trusted</td></tr><tr><td>接進 CI，每次改動重驗</td><td>修改規格或檢查的指令要經過人</td><td>規格與檢查是 merge gate；沒有證明工具時，不要修剪既有測試</td></tr></tbody></table>
+<p>如果沒有證明工具，Proven 這一級就沒了，最高只剩 Tested，只涵蓋測過的例子。規格也得是機器能檢查的東西，例如契約測試、屬性測試、可執行的驗收案例；只有白話規格的話，CI 沒辦法判決，agent 有沒有照做只能靠人讀。</p>
+<p>適用範圍也要抓。官方自己列出證明碰不到的東西：檢查器看不見的程式碼、外部世界的狀態、有沒有完成與快慢、需要人判斷的事（例如錯誤訊息有沒有幫助），以及沒有人寫下來的需求。<a href="#ref-2">[2]</a> 官方的建議是從出錯代價最高的地方開始，例如登入、付款、權限，一次一小塊。把這些原則放進自己的流程時，這個順序應該也適用。</p>
+<h2 id="參考資料">參考資料</h2>
+<ul>
+<li><a id="ref-1"></a>[1] Alex Lavaee、Matthai Philipose，〈<a href="https://www.microsoft.com/en-us/research/blog/formally-verifying-agent-written-full-stack-web-apps-with-pdd-kit/">Formally verifying agent-written full-stack web apps with PDD Kit</a>〉，Microsoft Research Blog，2026-11-05。</li>
+<li><a id="ref-2"></a>[2] GitHub Next，〈<a href="https://githubnext.com/projects/pdd-kit">PDD Kit</a>〉，專案頁，2026 年 11 月首次發布，12 月更新。</li>
+<li><a id="ref-3"></a>[3] githubnext，〈<a href="https://github.com/githubnext/pdd-kit">pdd-kit</a>〉，GitHub repository 與 README，2026-12-22 查詢。</li>
+<li><a id="ref-4"></a>[4] githubnext/pdd-kit，〈<a href="https://github.com/githubnext/pdd-kit/blob/main/apps/skills/core/pdd-kit-manual/SKILL.md">pdd-kit-manual skill</a>〉。</li>
+<li><a id="ref-5"></a>[5] githubnext/pdd-kit，〈<a href="https://github.com/githubnext/pdd-kit/blob/main/docs/reference/verifying-your-install.md">Verifying your install</a>〉，Report 步驟。</li>
+</ul></div><nav class="mt-14 border-t border-[rgb(var(--gray-light))] pt-8 sm:mt-18" aria-label="文章導覽"><div class="grid gap-4 sm:grid-cols-2"><a href="/blog/java-jdk8-to-jdk25-evolution/" class="group rounded-xl border border-[rgb(var(--gray-light))] p-4 no-underline transition-colors hover:border-[rgb(var(--gray))] sm:p-5"><span class="block text-xs uppercase tracking-[0.14em] text-[rgb(var(--gray))]">← 上一篇・較早文章</span><span class="mt-2 block font-bold leading-snug text-[rgb(var(--black))] group-hover:text-[var(--accent)]">Java JDK 8 到 25 的 LTS 版本特色（從 Lambda、HTTP Client 到虛擬執行緒與 ScopedValue）</span></a></div><a href="/blog/" class="mx-auto mt-8 block w-fit text-sm font-bold uppercase tracking-[0.14em] text-[rgb(var(--gray-dark))] hover:text-[var(--accent)]">回到 Blog</a></nav></div></article></main><div class="fixed left-4 z-20 sm:left-6" style="bottom: calc(1rem + env(safe-area-inset-bottom));"><a href="/blog/" data-blog-list-link aria-label="回到文章列表" aria-keyshortcuts="ArrowLeft" title="回到文章列表（←）" class="flex h-11 w-11 items-center justify-center rounded-full border border-[rgb(var(--gray-light))] bg-white/95 text-[rgb(var(--gray-dark))] shadow-[var(--box-shadow)] backdrop-blur transition-colors hover:border-[rgb(var(--gray))] hover:text-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2"><svg viewBox="0 0 24 24" aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M19 12H5m0 0 6-6m-6 6 6 6"></path></svg><span class="sr-only">回到文章列表</span></a></div><div class="fixed right-4 z-20 sm:right-6" style="bottom: calc(1rem + env(safe-area-inset-bottom));"><button type="button" data-back-to-top tabindex="-1" aria-label="回到文章開頭" title="回到文章開頭" class="hidden h-11 w-11 items-center justify-center rounded-full border border-[rgb(var(--gray-light))] bg-white/95 text-[rgb(var(--gray-dark))] shadow-[var(--box-shadow)] backdrop-blur transition-colors hover:border-[rgb(var(--gray))] hover:text-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2"><svg viewBox="0 0 24 24" aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 19V5m0 0 6 6m-6-6-6 6"></path></svg><span class="sr-only">回到文章開頭</span></button></div><script type="module" src="/_astro/BlogPost.astro_astro_type_script_index_0_lang.B4LDDJOP.js"></script><footer class="mt-20 border-t border-[rgb(var(--gray-light))] bg-[rgb(var(--surface))] px-4 pb-20 pt-8 text-center text-[rgb(var(--gray))]"><div class="mx-auto max-w-5xl"><p class="m-0 text-xs uppercase tracking-[0.16em]">&copy; 2026 Samson. All rights reserved.</p><div class="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-3"><a href="/rss.xml" aria-label="RSS" class="text-[rgb(var(--gray))] no-underline transition-colors hover:text-[rgb(var(--black))]"><span class="sr-only">RSS</span><svg viewBox="0 0 24 24" aria-hidden="true" width="28" height="28"><path fill="currentColor" d="M5.75 4.75a.75.75 0 0 0 0 1.5c6.627 0 12 5.373 12 12a.75.75 0 0 0 1.5 0c0-7.456-6.044-13.5-13.5-13.5a.75.75 0 0 0 0 1.5Zm0 6a.75.75 0 0 0 0 1.5 6 6 0 0 1 6 6 .75.75 0 0 0 1.5 0 7.5 7.5 0 0 0-7.5-7.5ZM6.5 21.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z"></path></svg></a><a href="https://www.linkedin.com/in/samson-zheng/" target="_blank" rel="noreferrer" class="text-[rgb(var(--gray))] no-underline transition-colors hover:text-[rgb(var(--black))]"><span class="sr-only">Visit Samson on LinkedIn</span><svg viewBox="0 0 24 24" aria-hidden="true" width="28" height="28" astro-icon="social/linkedin"><path fill="currentColor" d="M6.94 8.5A1.56 1.56 0 1 0 6.94 5.38a1.56 1.56 0 0 0 0 3.12ZM5.62 18.5h2.63V9.56H5.62v8.94Zm4.11 0h2.62v-4.99c0-1.31.25-2.58 1.88-2.58 1.6 0 1.62 1.5 1.62 2.66v4.9h2.63v-5.44c0-2.67-.58-4.72-3.7-4.72-1.5 0-2.5.83-2.91 1.62h-.03V9.56H9.73c.03.62 0 8.94 0 8.94ZM4.15 3.5h15.7A.65.65 0 0 1 20.5 4.15v15.7a.65.65 0 0 1-.65.65H4.15a.65.65 0 0 1-.65-.65V4.15a.65.65 0 0 1 .65-.65Z"></path></svg></a><a href="https://github.com/jjyung" target="_blank" rel="noreferrer" class="text-[rgb(var(--gray))] no-underline transition-colors hover:text-[rgb(var(--black))]"><span class="sr-only">Visit Samson on GitHub</span><svg viewBox="0 0 16 16" aria-hidden="true" width="28" height="28" astro-icon="social/github"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg></a></div></div></footer></body></html>
